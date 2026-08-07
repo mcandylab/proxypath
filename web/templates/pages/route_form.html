@@ -1,0 +1,69 @@
+{{ define "content" }}
+<div class="page-head">
+    <div>
+        <h1>{{ if .IsEdit }}Редактирование маршрута{{ else }}Новый маршрут{{ end }}</h1>
+        <p class="muted">Изменения применяются к прокси немедленно.</p>
+    </div>
+    <a class="btn btn--ghost" href="/admin">← К списку</a>
+</div>
+
+<div class="card form-card">
+    <form method="post" action="{{ .FormAction }}" class="form" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+
+        <div class="field{{ if index .Errors "path" }} field--invalid{{ end }}">
+            <label for="path">Path</label>
+            <input id="path" name="path" type="text" value="{{ .Form.Path }}"
+                   placeholder="/github" spellcheck="false" required>
+            {{ with index .Errors "path" }}<span class="field__error">{{ . }}</span>{{ end }}
+            <span class="field__hint">
+                Префикс, с которого начинается запрос. Должен начинаться с «/»,
+                быть уникальным и не содержать пробелов.
+            </span>
+        </div>
+
+        <div class="field{{ if index .Errors "target_url" }} field--invalid{{ end }}">
+            <label for="target_url">Target URL</label>
+            <input id="target_url" name="target_url" type="text" value="{{ .Form.TargetURL }}"
+                   placeholder="https://api.github.com" spellcheck="false" required>
+            {{ with index .Errors "target_url" }}<span class="field__error">{{ . }}</span>{{ end }}
+            <span class="field__hint">Абсолютный адрес upstream-сервиса: http:// или https://</span>
+        </div>
+
+        <div class="field field--check">
+            <label class="check">
+                <input type="checkbox" name="enabled" value="1" {{ if .Form.Enabled }}checked{{ end }}>
+                <span>Enabled — маршрут активен</span>
+            </label>
+        </div>
+
+        <div class="preview">
+            <span class="muted">Пример:</span>
+            <code id="preview-source">{{ .BaseURL }}{{ if .Form.Path }}{{ .Form.Path }}{{ else }}/github{{ end }}/v3/users</code>
+            <span class="preview__arrow">→</span>
+            <code id="preview-target">{{ if .Form.TargetURL }}{{ .Form.TargetURL }}{{ else }}https://api.github.com{{ end }}/v3/users</code>
+        </div>
+
+        <div class="form__actions">
+            <button class="btn btn--primary" type="submit">
+                {{ if .IsEdit }}Сохранить{{ else }}Создать маршрут{{ end }}
+            </button>
+            <a class="btn btn--ghost" href="/admin">Отмена</a>
+        </div>
+    </form>
+</div>
+
+{{ if .IsEdit }}
+<div class="card danger-zone">
+    <div>
+        <h2>Удаление</h2>
+        <p class="muted">Маршрут перестанет обслуживать запросы сразу после удаления.</p>
+    </div>
+    <form method="post" action="/admin/routes/{{ .Form.ID }}/delete"
+          class="js-confirm" data-confirm="Удалить маршрут {{ .Form.Path }}?">
+        <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+        <button class="btn btn--danger" type="submit">Удалить маршрут</button>
+    </form>
+</div>
+{{ end }}
+{{ end }}

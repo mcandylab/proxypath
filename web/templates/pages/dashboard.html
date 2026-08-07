@@ -1,0 +1,68 @@
+{{ define "content" }}
+<div class="page-head">
+    <div>
+        <h1>Маршруты</h1>
+        <p class="muted">
+            Всего: {{ .Total }} · Активных: {{ .EnabledCount }} · Базовый адрес:
+            <code>{{ .BaseURL }}</code>
+        </p>
+    </div>
+    <a class="btn btn--primary" href="/admin/routes/new">+ Новый маршрут</a>
+</div>
+
+{{ if .Routes }}
+<div class="card table-wrap">
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Path</th>
+            <th>Target URL</th>
+            <th>Enabled</th>
+            <th>Created</th>
+            <th class="table__actions">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        {{ range .Routes }}
+        <tr{{ if not .Enabled }} class="row--disabled"{{ end }}>
+            <td>
+                <code class="path">{{ .Path }}</code>
+                <button class="btn btn--icon js-copy" type="button"
+                        data-copy="{{ $.BaseURL }}{{ .Path }}" title="Скопировать полный URL">⧉</button>
+            </td>
+            <td class="cell--target"><span title="{{ .TargetURL }}">{{ .TargetURL }}</span></td>
+            <td>
+                <form method="post" action="/admin/routes/{{ .ID }}/toggle">
+                    <input type="hidden" name="csrf_token" value="{{ $.CSRFToken }}">
+                    <button class="badge {{ if .Enabled }}badge--on{{ else }}badge--off{{ end }}"
+                            type="submit" title="Переключить">
+                        {{ if .Enabled }}enabled{{ else }}disabled{{ end }}
+                    </button>
+                </form>
+            </td>
+            <td class="muted nowrap">{{ formatTime .CreatedAt }}</td>
+            <td class="table__actions">
+                <a class="btn btn--ghost" href="/admin/routes/{{ .ID }}/edit">Изменить</a>
+                <form method="post" action="/admin/routes/{{ .ID }}/delete"
+                      class="js-confirm" data-confirm="Удалить маршрут {{ .Path }}?">
+                    <input type="hidden" name="csrf_token" value="{{ $.CSRFToken }}">
+                    <button class="btn btn--danger" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        {{ end }}
+        </tbody>
+    </table>
+</div>
+{{ else }}
+<div class="card empty">
+    <h2>Маршрутов пока нет</h2>
+    <p class="muted">
+        Создайте первое правило — например <code>/github</code> →
+        <code>https://api.github.com</code>. Оно начнёт работать сразу,
+        без перезапуска приложения.
+    </p>
+    <a class="btn btn--primary" href="/admin/routes/new">Создать маршрут</a>
+</div>
+{{ end }}
+{{ end }}

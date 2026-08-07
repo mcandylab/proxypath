@@ -1,0 +1,14 @@
+.git
+.gitignore
+.idea
+.claude
+bin/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+coverage.out
+README.md
+Makefile
+docker-compose.yml

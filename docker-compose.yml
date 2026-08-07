@@ -1,0 +1,47 @@
+services:
+  proxypath:
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-docker}
+    image: proxypath:latest
+    container_name: proxypath
+    restart: unless-stopped
+
+    # Конфигурация берётся из .env (скопируйте .env.example).
+    env_file:
+      - .env
+
+    environment:
+      # Внутри контейнера пути и адрес фиксированы независимо от .env.
+      HOST: 0.0.0.0
+      PORT: "8080"
+      DATABASE_PATH: /app/data/data.db
+
+    ports:
+      # Слушаем только localhost: наружу приложение публикует nginx/traefik.
+      # Чтобы открыть порт на всех интерфейсах, замените на "8080:8080".
+      - "127.0.0.1:8080:8080"
+
+    volumes:
+      # База переживает пересоздание контейнера.
+      - proxypath-data:/app/data
+
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "--tries=1", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  proxypath-data:

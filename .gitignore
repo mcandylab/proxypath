@@ -1,0 +1,17 @@
+# Секреты и локальная конфигурация
+.env
+
+# База данных
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Артефакты сборки
+bin/
+coverage.out
+
+# IDE и ОС
+.idea/
+.vscode/
+.DS_Store

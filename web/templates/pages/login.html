@@ -1,0 +1,34 @@
+{{ define "content" }}
+<section class="auth">
+    <div class="card auth__card">
+        <div class="auth__head">
+            <span class="brand__mark brand__mark--lg">⇄</span>
+            <h1>ProxyPath</h1>
+            <p class="muted">Панель управления маршрутами прокси</p>
+        </div>
+
+        {{ with .Error }}
+        <div class="flash flash--error">{{ . }}</div>
+        {{ end }}
+
+        <form method="post" action="/admin/login" class="form" autocomplete="on">
+            <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+            {{ with .Next }}<input type="hidden" name="next" value="{{ . }}">{{ end }}
+
+            <div class="field">
+                <label for="login">Логин</label>
+                <input id="login" name="login" type="text" value="{{ .Login }}"
+                       autocomplete="username" required autofocus>
+            </div>
+
+            <div class="field">
+                <label for="password">Пароль</label>
+                <input id="password" name="password" type="password"
+                       autocomplete="current-password" required>
+            </div>
+
+            <button class="btn btn--primary btn--block" type="submit">Войти</button>
+        </form>
+    </div>
+</section>
+{{ end }}
